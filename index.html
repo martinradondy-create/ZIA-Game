@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zia mange des croquettes</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f3e9;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 16px 0 8px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    #game {
+      position: relative;
+      width: 800px;
+      height: 500px;
+      margin: 20px auto;
+      background: #fff8dc;
+      border: 4px solid #333;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    #zia {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      left: 50px;
+      top: 200px;
+      font-size: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .croquette {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #8b5a2b;
+      box-shadow: inset -4px -4px 0 rgba(0,0,0,0.15);
+    }
+
+    #ui {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    #message {
+      font-size: 20px;
+      color: #222;
+      margin-top: 10px;
+      min-height: 28px;
+    }
+
+    button {
+      padding: 10px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #333;
+      color: white;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐈 Zia doit manger ses croquettes</h1>
+  <p>Déplace Zia avec les flèches du clavier. Mange 10 croquettes pour gagner.</p>
+
+  <div id="ui">Score : <span id="score">0</span> / 10</div>
+  <div id="game">
+    <div id="zia">🐈‍⬛</div>
+  </div>
+
+  <div id="message"></div>
+  <button onclick="restartGame()">Rejouer</button>
+
+  <script>
+    const game = document.getElementById("game");
+    const zia = document.getElementById("zia");
+    const scoreDisplay = document.getElementById("score");
+    const message = document.getElementById("message");
+
+    const gameWidth = 800;
+    const gameHeight = 500;
+    const ziaSize = 70;
+    const croquetteSize = 36;
+    const goal = 10;
+
+    let ziaX = 50;
+    let ziaY = 200;
+    let score = 0;
+    let croquettes = [];
+    let gameOver = false;
+
+    function updateZiaPosition() {
+      zia.style.left = ziaX + "px";
+      zia.style.top = ziaY + "px";
+    }
+
+    function createCroquette() {
+      const croquette = document.createElement("div");
+      croquette.classList.add("croquette");
+
+      const x = Math.random() * (gameWidth - croquetteSize);
+      const y = Math.random() * (gameHeight - croquetteSize);
+
+      croquette.style.left = x + "px";
+      croquette.style.top = y + "px";
+
+      game.appendChild(croquette);
+
+      croquettes.push({
+        el: croquette,
+        x,
+        y,
+        size: croquetteSize
+      });
+    }
+
+    function spawnCroquettes(count) {
+      for (let i = 0; i < count; i++) {
+        createCroquette();
+      }
+    }
+
+    function checkCollision() {
+      for (let i = croquettes.length - 1; i >= 0; i--) {
+        const c = croquettes[i];
+
+        const hit =
+          ziaX < c.x + c.size &&
+          ziaX + ziaSize > c.x &&
+          ziaY < c.y + c.size &&
+          ziaY + ziaSize > c.y;
+
+        if (hit) {
+          c.el.remove();
+          croquettes.splice(i, 1);
+          score++;
+          scoreDisplay.textContent = score;
+
+          if (score >= goal) {
+            message.textContent = "🎉 Bravo ! Zia a bien mangé toutes ses croquettes !";
+            gameOver = true;
+            return;
+          } else {
+            createCroquette();
+          }
+        }
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (gameOver) return;
+
+      const speed = 20;
+
+      if (e.key === "ArrowUp") ziaY -= speed;
+      if (e.key === "ArrowDown") ziaY += speed;
+      if (e.key === "ArrowLeft") ziaX -= speed;
+      if (e.key === "ArrowRight") ziaX += speed;
+
+      if (ziaX < 0) ziaX = 0;
+      if (ziaY < 0) ziaY = 0;
+      if (ziaX > gameWidth - ziaSize) ziaX = gameWidth - ziaSize;
+      if (ziaY > gameHeight - ziaSize) ziaY = gameHeight - ziaSize;
+
+      updateZiaPosition();
+      checkCollision();
+    });
+
+    function restartGame() {
+      croquettes.forEach(c => c.el.remove());
+      croquettes = [];
+      ziaX = 50;
+      ziaY = 200;
+      score = 0;
+      gameOver = false;
+      scoreDisplay.textContent = score;
+      message.textContent = "";
+      updateZiaPosition();
+      spawnCroquettes(5);
+    }
+
+    updateZiaPosition();
+    spawnCroquettes(5);
+  </script>
+</body>
+</html>
